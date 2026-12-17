@@ -78,9 +78,11 @@ use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithL
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithLocalizedRouteNameController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithMappedRoutePlaceholderController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithNameController;
+use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithOldPathExcludedByRequirementController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithOptionalPlaceholderController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithOptionsController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithoutRouteController;
+use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithParamsConditionController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithPlaceholderMappedToRouteController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithPreviouslyUsedNameController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithPriorityController;
@@ -769,6 +771,8 @@ class AttributeClassLoaderTest extends TestCase
         yield 'with a locale for the placeholder of its route' => [RedirectFromLocaleController::class, 'http://localhost/fr/conditions', 'http://localhost/fr/terms'];
         yield 'with an unknown locale in the query' => [RedirectFromLocaleController::class, 'http://localhost/about-us?_locale=xx', 'http://localhost/about'];
         yield 'with a locale in the query of a route without locale' => [RedirectFromController::class, 'http://localhost/articles/hello?_locale=fr', 'http://localhost/blog/hello?_locale=fr'];
+        yield 'with a condition on a parameter missing from its old path' => [RedirectFromWithParamsConditionController::class, 'http://localhost/blog-archive?page=3', 'http://localhost/blog/3'];
+        yield 'with an old path excluded from its route by a requirement' => [RedirectFromWithOldPathExcludedByRequirementController::class, 'http://localhost/blog/my-post.html', 'http://localhost/blog/my-post'];
     }
 
     #[DataProvider('provideRedirectFromRequestsWithoutLocaleListener')]
