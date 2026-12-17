@@ -89,6 +89,7 @@ use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithR
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithRoutePlaceholderController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithRoutePlaceholderInAnotherEnvController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithRoutePlaceholderInHostController;
+use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithSeparatorController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithSeveralRoutesController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithSeveralRoutesInAnotherEnvController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithUsedNameController;
@@ -660,6 +661,16 @@ class AttributeClassLoaderTest extends TestCase
         $this->assertSame(2, $routes->getPriority('blog_list_redirect'));
     }
 
+    public function testRedirectFromGetsTheImplicitRequirementsOfItsRoute()
+    {
+        $routes = $this->loader->load(RedirectFromWithSeparatorController::class);
+
+        $this->assertSame('[^/\.]+?', $routes->get('post_redirect')->getRequirement('slug'));
+        $this->assertSame('[a-z]+', $routes->get('post_redirect_1')->getRequirement('slug'));
+        $this->assertSame('[^/\-]+?', $routes->get('archive_redirect')->getRequirement('year'));
+        $this->assertNull($routes->get('news_redirect_1')->getRequirement('slug'));
+    }
+
     public function testRedirectFromComesRightAfterItsRoute()
     {
         $routes = $this->loader->load(RedirectFromWithCatchAllRouteController::class);
@@ -738,6 +749,11 @@ class AttributeClassLoaderTest extends TestCase
         yield 'on the host of its route' => [RedirectFromWithHostController::class, 'http://acme.example.com/old', 'http://acme.example.com/new'];
         yield 'on another host than the default of its route' => [RedirectFromWithHostDefaultController::class, 'http://acme.example.com/old', 'http://acme.example.com/new'];
         yield 'with a value accepted by its route' => [RedirectFromWithRequirementController::class, 'http://localhost/old-item/42', 'http://localhost/item/42'];
+        yield 'before a dot of its route' => [RedirectFromWithSeparatorController::class, 'http://localhost/articles/hello', 'http://localhost/blog/hello.html'];
+        yield 'before a dash of its route' => [RedirectFromWithSeparatorController::class, 'http://localhost/old-archive/2024/05', 'http://localhost/archive/2024-05'];
+        yield 'before a dot of its old path' => [RedirectFromWithSeparatorController::class, 'http://localhost/old-news/hello.html', 'http://localhost/news/hello'];
+        yield 'with a dot that its route accepts' => [RedirectFromWithSeparatorController::class, 'http://localhost/old-news/v1.2.html', 'http://localhost/news/v1.2'];
+        yield 'before the first dot of its old path' => [RedirectFromWithSeparatorController::class, 'http://localhost/old-files/report.final.pdf', 'http://localhost/files/report/final.pdf'];
         yield 'with a locale of its route' => [RedirectFromWithLocalePlaceholderController::class, 'http://localhost/fr/about-us', 'http://localhost/a-propos'];
         yield 'with a default of its route' => [RedirectFromWithOptionalPlaceholderController::class, 'http://localhost/old-blog', 'http://localhost/blog'];
         yield 'with a default of its own' => [RedirectFromWithOptionalPlaceholderController::class, 'http://localhost/older-blog', 'http://localhost/blog/2'];
@@ -782,6 +798,8 @@ class AttributeClassLoaderTest extends TestCase
     {
         yield 'on another host' => [RedirectFromWithHostController::class, 'http://localhost/old'];
         yield 'with a value rejected by its route' => [RedirectFromWithRequirementController::class, 'http://localhost/old-item/abc'];
+        yield 'with a dot that its route rejects' => [RedirectFromWithSeparatorController::class, 'http://localhost/articles/v1.2'];
+        yield 'with a dash that its route rejects' => [RedirectFromWithSeparatorController::class, 'http://localhost/old-archive/2024-01/05'];
         yield 'with another locale' => [RedirectFromWithLocalePlaceholderController::class, 'http://localhost/de/about-us'];
         yield 'with an empty locale' => [RedirectFromWithFallbackPathController::class, 'http://localhost//company'];
     }

@@ -446,6 +446,13 @@ abstract class AttributeClassLoader implements LoaderInterface
         }
 
         $variableDefaults = self::filterVariables($targetRoute->getDefaults(), $targetRoute);
+        $variableRequirements = [];
+
+        foreach ((clone $targetRoute)->compile()->getTokens() as $token) {
+            if ('variable' === $token[0]) {
+                $variableRequirements[$token[3]] = rtrim($token[2], '+').'+?';
+            }
+        }
 
         $index = 0;
         foreach ($redirects as $redirect) {
@@ -472,6 +479,7 @@ abstract class AttributeClassLoader implements LoaderInterface
             }
 
             $route->setDefaults(array_diff_key($route->getDefaults(), ['_route_mapping' => true]) + self::filterVariables($variableDefaults, $route));
+            $route->addRequirements(array_diff_key(self::filterVariables($variableRequirements, $route), $route->getRequirements()));
 
             self::checkRedirectName($collection, $name, $context);
             $collection->add($name, $route, $priority);
