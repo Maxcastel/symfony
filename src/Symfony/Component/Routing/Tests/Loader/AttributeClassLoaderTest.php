@@ -81,6 +81,9 @@ use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithN
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithOldPathExcludedByRequirementController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithOptionalPlaceholderController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithOptionsController;
+use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithoutLocalePlaceholderOfItsRouteController;
+use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithoutOptionalPlaceholderOfItsRouteController;
+use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithoutPlaceholderOfItsRouteController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithoutRouteController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithParamsConditionController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithPlaceholderMappedToRouteController;
@@ -91,6 +94,7 @@ use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithR
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithRoutePlaceholderController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithRoutePlaceholderInAnotherEnvController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithRoutePlaceholderInHostController;
+use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithRoutePlaceholderInRoutePathController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithRouteReplacedByAliasController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithRouteReplacedByRouteController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithSeparatorController;
@@ -754,6 +758,8 @@ class AttributeClassLoaderTest extends TestCase
         yield 'with a default of its route' => [RedirectFromWithOptionalPlaceholderController::class, 'http://localhost/old-blog', 'http://localhost/blog'];
         yield 'with a default of its own' => [RedirectFromWithOptionalPlaceholderController::class, 'http://localhost/older-blog', 'http://localhost/blog/2'];
         yield 'with a query parameter for a variable of its route' => [RedirectFromWithOptionalPlaceholderController::class, 'http://localhost/blog-archive?page=3', 'http://localhost/blog/3'];
+        yield 'without an optional placeholder of its route' => [RedirectFromWithoutOptionalPlaceholderOfItsRouteController::class, 'http://localhost/blog-archive', 'http://localhost/blog'];
+        yield 'without the locale placeholder of its route' => [RedirectFromWithoutLocalePlaceholderOfItsRouteController::class, 'http://localhost/conditions', 'http://localhost/en/terms'];
         yield 'with the priority of its route' => [RedirectFromWithPriorityController::class, 'http://localhost/blog/all', 'http://localhost/blog/list'];
         yield 'with the firewall of its route' => [RedirectFromWithFirewallController::class, 'http://localhost/api/v1/orders', 'http://localhost/api/v2/orders'];
         yield 'before the later routes of its class' => [RedirectFromWithCatchAllRouteController::class, 'http://localhost/blog/archive', 'http://localhost/blog'];
@@ -864,6 +870,11 @@ class AttributeClassLoaderTest extends TestCase
             'The #[RedirectFrom] attribute on "'.RedirectFromWithRoutePlaceholderInHostController::class.'::action()" cannot redirect to a route whose host "{route}.shop.test" contains a "{route}" placeholder.',
         ];
 
+        yield 'with a route placeholder in the path of its route' => [
+            RedirectFromWithRoutePlaceholderInRoutePathController::class,
+            'The #[RedirectFrom] attribute on "'.RedirectFromWithRoutePlaceholderInRoutePathController::class.'::doc()" cannot redirect to a route whose path "/docs/routes/{route}" contains a "{route}" placeholder.',
+        ];
+
         yield 'with a placeholder of the host of its route' => [
             RedirectFromWithHostPlaceholderInPathController::class,
             'The path "/t/{tenant}/dashboard" of the #[RedirectFrom] attribute on "'.RedirectFromWithHostPlaceholderInPathController::class.'::dashboard()" must not contain the "{tenant}" placeholder of the host "{tenant}.example.com" of its route.',
@@ -872,6 +883,11 @@ class AttributeClassLoaderTest extends TestCase
         yield 'with a constrained placeholder of the host of its route' => [
             RedirectFromWithConstrainedHostPlaceholderInPathController::class,
             'The path "/t/{tenant<[a-z]+>}/dashboard" of the #[RedirectFrom] attribute on "'.RedirectFromWithConstrainedHostPlaceholderInPathController::class.'::dashboard()" must not contain the "{tenant}" placeholder of the host "{tenant}.example.com" of its route.',
+        ];
+
+        yield 'without a placeholder of its route' => [
+            RedirectFromWithoutPlaceholderOfItsRouteController::class,
+            'The path "/old-board" of the #[RedirectFrom] attribute on "'.RedirectFromWithoutPlaceholderOfItsRouteController::class.'::board()" must contain the "{projectId}" placeholder of its route.',
         ];
 
         yield 'with a name used by another route' => [

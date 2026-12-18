@@ -435,8 +435,10 @@ abstract class AttributeClassLoader implements LoaderInterface
         $targetRoutes = current($targets);
         $targetRoute = array_find($targetRoutes, static fn (Route $route) => null === $route->getDefault('_canonical_route')) ?? $targetRoutes[0];
 
-        if (preg_match(self::ROUTE_PLACEHOLDER, $targetRoute->getHost())) {
-            throw new InvalidArgumentException(\sprintf('The #[RedirectFrom] attribute on "%s" cannot redirect to a route whose host "%s" contains a "{route}" placeholder.', $context, $targetRoute->getHost()));
+        foreach (['host' => $targetRoute->getHost(), 'path' => $targetRoute->getPath()] as $part => $pattern) {
+            if (preg_match(self::ROUTE_PLACEHOLDER, $pattern)) {
+                throw new InvalidArgumentException(\sprintf('The #[RedirectFrom] attribute on "%s" cannot redirect to a route whose %s "%s" contains a "{route}" placeholder.', $context, $part, $pattern));
+            }
         }
 
         $targetHasLocale = \in_array('_locale', self::getVariables($targetRoute->getHost().$targetRoute->getPath()), true);
@@ -480,6 +482,10 @@ abstract class AttributeClassLoader implements LoaderInterface
 
             if ($variables = array_intersect(self::getVariables($route->getPath()), self::getVariables($route->getHost()))) {
                 throw new InvalidArgumentException(\sprintf('The path "%s" of the #[RedirectFrom] attribute on "%s" must not contain the "{%s}" placeholder of the host "%s" of its route.', $redirect->path, $context, current($variables), $route->getHost()));
+            }
+
+            if (!$redirect->keepQueryParams && $variables = array_diff(self::getVariables($targetRoute->getPath()), self::getVariables($route->getHost().$route->getPath()), array_keys($targetRoute->getDefaults()), ['_locale'])) {
+                throw new InvalidArgumentException(\sprintf('The path "%s" of the #[RedirectFrom] attribute on "%s" must contain the "{%s}" placeholder of its route.', $redirect->path, $context, current($variables)));
             }
 
             $route->setDefaults(array_diff_key($route->getDefaults(), ['_route_mapping' => true]) + self::filterVariables($variableDefaults, $route));
