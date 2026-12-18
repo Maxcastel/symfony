@@ -57,7 +57,7 @@ use Symfony\Component\Routing\RouteCollection;
  */
 abstract class AttributeClassLoader implements LoaderInterface
 {
-    private const ROUTE_PLACEHOLDER = '#\{!?route[}<?:]#';
+    private const RESERVED_PLACEHOLDER = '#\{!?(route|permanent|ignoreAttributes|keepRequestMethod|keepQueryParams)[}<?:]#';
     private const LOCALE_PLACEHOLDER = '#\{!?_locale[}<?:]#';
 
     private string $routeAttributeClass = RouteAttribute::class;
@@ -414,8 +414,8 @@ abstract class AttributeClassLoader implements LoaderInterface
         foreach ($attributes as $attribute) {
             $redirects[] = $redirect = $attribute->newInstance();
 
-            if (preg_match(self::ROUTE_PLACEHOLDER, $redirect->path)) {
-                throw new InvalidArgumentException(\sprintf('The path "%s" of the #[RedirectFrom] attribute on "%s" must not contain a "{route}" placeholder.', $redirect->path, $context));
+            if (preg_match(self::RESERVED_PLACEHOLDER, $redirect->path, $matches)) {
+                throw new InvalidArgumentException(\sprintf('The path "%s" of the #[RedirectFrom] attribute on "%s" must not contain a "{%s}" placeholder.', $redirect->path, $context, $matches[1]));
             }
         }
 
@@ -436,8 +436,8 @@ abstract class AttributeClassLoader implements LoaderInterface
         $targetRoute = array_find($targetRoutes, static fn (Route $route) => null === $route->getDefault('_canonical_route')) ?? $targetRoutes[0];
 
         foreach (['host' => $targetRoute->getHost(), 'path' => $targetRoute->getPath()] as $part => $pattern) {
-            if (preg_match(self::ROUTE_PLACEHOLDER, $pattern)) {
-                throw new InvalidArgumentException(\sprintf('The #[RedirectFrom] attribute on "%s" cannot redirect to a route whose %s "%s" contains a "{route}" placeholder.', $context, $part, $pattern));
+            if (preg_match(self::RESERVED_PLACEHOLDER, $pattern, $matches)) {
+                throw new InvalidArgumentException(\sprintf('The #[RedirectFrom] attribute on "%s" cannot redirect to a route whose %s "%s" contains a "{%s}" placeholder.', $context, $part, $pattern, $matches[1]));
             }
         }
 

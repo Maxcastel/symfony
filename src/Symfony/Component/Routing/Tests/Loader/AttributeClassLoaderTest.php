@@ -86,6 +86,8 @@ use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWitho
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithoutPlaceholderOfItsRouteController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithoutRouteController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithParamsConditionController;
+use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithPermanentPlaceholderController;
+use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithPermanentPlaceholderInRoutePathController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithPlaceholderMappedToRouteController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithPreviouslyUsedNameController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithPriorityController;
@@ -865,6 +867,11 @@ class AttributeClassLoaderTest extends TestCase
             'The path "/go/{route}" of the #[RedirectFrom] attribute on "'.RedirectFromWithRoutePlaceholderInAnotherEnvController::class.'::action()" must not contain a "{route}" placeholder.',
         ];
 
+        yield 'with a permanent placeholder' => [
+            RedirectFromWithPermanentPlaceholderController::class,
+            'The path "/oldest/{id}/{permanent}" of the #[RedirectFrom] attribute on "'.RedirectFromWithPermanentPlaceholderController::class.'::item()" must not contain a "{permanent}" placeholder.',
+        ];
+
         yield 'with a route placeholder in the host of its route' => [
             RedirectFromWithRoutePlaceholderInHostController::class,
             'The #[RedirectFrom] attribute on "'.RedirectFromWithRoutePlaceholderInHostController::class.'::action()" cannot redirect to a route whose host "{route}.shop.test" contains a "{route}" placeholder.',
@@ -873,6 +880,11 @@ class AttributeClassLoaderTest extends TestCase
         yield 'with a route placeholder in the path of its route' => [
             RedirectFromWithRoutePlaceholderInRoutePathController::class,
             'The #[RedirectFrom] attribute on "'.RedirectFromWithRoutePlaceholderInRoutePathController::class.'::doc()" cannot redirect to a route whose path "/docs/routes/{route}" contains a "{route}" placeholder.',
+        ];
+
+        yield 'with a permanent placeholder in the path of its route' => [
+            RedirectFromWithPermanentPlaceholderInRoutePathController::class,
+            'The #[RedirectFrom] attribute on "'.RedirectFromWithPermanentPlaceholderInRoutePathController::class.'::flag()" cannot redirect to a route whose path "/flags/{permanent}" contains a "{permanent}" placeholder.',
         ];
 
         yield 'with a placeholder of the host of its route' => [
