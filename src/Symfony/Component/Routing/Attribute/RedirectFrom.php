@@ -19,7 +19,7 @@ namespace Symfony\Component\Routing\Attribute;
  *     public function show(string $slug): Response
  *
  * The redirect route is named after the route it redirects to, with a "_redirect" suffix, unless a name is given.
- * The #[Route] attribute of the class prefixes its name, but not its path.
+ * The #[Route] attribute of the class prefixes its name, but not its path, while the import prefixes both.
  * It gets the host, requirements, options, schemes, methods, condition, priority, firewall and stateless option of the route it redirects to,
  * and the defaults of the variables of the host and of the variables that both paths have.
  * The _locale of its path is ignored when that route has a path without locale and no {_locale} placeholder, as it could end up in the query string.
