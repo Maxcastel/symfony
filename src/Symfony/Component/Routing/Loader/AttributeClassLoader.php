@@ -139,7 +139,7 @@ abstract class AttributeClassLoader implements LoaderInterface
             throw new InvalidArgumentException(\sprintf('The #[RedirectFrom] attribute of class "%s" must be moved to the method that defines the route to redirect to.', $class->name));
         }
         if ($fqcnAlias && 1 === $collection->count() - \count($redirectRoutes)) {
-            $invokeRouteName = key(array_diff_key($collection->all(), array_flip(array_column($redirectRoutes, 0))));
+            $invokeRouteName = key($collection->all());
             if ($invokeRouteName !== $class->name) {
                 $collection->addAlias($class->name, $invokeRouteName);
             }
@@ -149,8 +149,12 @@ abstract class AttributeClassLoader implements LoaderInterface
             }
         }
 
-        foreach ($redirectRoutes as [$name, $route, $context]) {
+        foreach ($redirectRoutes as [$name, $route, $context, $targetRoute]) {
             self::checkRedirectName($collection, $name, $context, $route);
+
+            if (!\in_array($targetRoute, $collection->all(), true)) {
+                throw new InvalidArgumentException(\sprintf('The route "%s" of the #[RedirectFrom] attribute on "%s" is replaced by a later route or alias. Give them different names.', $route->getDefault('route'), $context));
+            }
         }
 
         return $collection;
@@ -391,8 +395,8 @@ abstract class AttributeClassLoader implements LoaderInterface
     }
 
     /**
-     * @param list<array{string, Route, string}> $redirectRoutes The redirect routes added right after their route, with their name and context
-     * @param array<string, Route>               $routesBefore   The routes added before the ones of the class or method
+     * @param list<array{string, Route, string, Route}> $redirectRoutes The redirect routes added right after their route, with their name, context and route
+     * @param array<string, Route>                      $routesBefore   The routes added before the ones of the class or method
      */
     private function addRedirectRoutes(array &$redirectRoutes, RouteCollection $collection, array $routesBefore, \ReflectionClass|\ReflectionMethod $reflection, string $namePrefix): void
     {
@@ -483,7 +487,7 @@ abstract class AttributeClassLoader implements LoaderInterface
 
             self::checkRedirectName($collection, $name, $context);
             $collection->add($name, $route, $priority);
-            $redirectRoutes[] = [$name, $route, $context];
+            $redirectRoutes[] = [$name, $route, $context, $targetRoute];
         }
     }
 

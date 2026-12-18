@@ -91,6 +91,8 @@ use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithR
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithRoutePlaceholderController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithRoutePlaceholderInAnotherEnvController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithRoutePlaceholderInHostController;
+use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithRouteReplacedByAliasController;
+use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithRouteReplacedByRouteController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithSeparatorController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithSeveralRoutesController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithSeveralRoutesInAnotherEnvController;
@@ -590,14 +592,6 @@ class AttributeClassLoaderTest extends TestCase
         $this->assertEquals(new Alias('contact'), $routes->getAlias(RedirectFromInvokableController::class));
     }
 
-    public function testRedirectFromDoesNotTakeTheAliasesOfItsInvokableClass()
-    {
-        $routes = $this->loader->load(RedirectFromInvokableWithReusedRouteNameController::class);
-
-        $this->assertEquals(new Alias('contact'), $routes->getAlias(RedirectFromInvokableWithReusedRouteNameController::class));
-        $this->assertEquals(new Alias('contact'), $routes->getAlias(RedirectFromInvokableWithReusedRouteNameController::class.'::__invoke'));
-    }
-
     public function testRedirectFromFollowsTheNamePrefixOfItsImport()
     {
         $routes = $this->loader->load(RedirectFromController::class);
@@ -908,6 +902,21 @@ class AttributeClassLoaderTest extends TestCase
         yield 'with the name of a later localized route' => [
             RedirectFromWithLaterLocalizedRouteNameController::class,
             'The route name "about" of the #[RedirectFrom] attribute on "'.RedirectFromWithLaterLocalizedRouteNameController::class.'::home()" is already used. Set the "name" argument of the attribute to choose another one.',
+        ];
+
+        yield 'with a route replaced by a later route' => [
+            RedirectFromInvokableWithReusedRouteNameController::class,
+            'The route "contact" of the #[RedirectFrom] attribute on "'.RedirectFromInvokableWithReusedRouteNameController::class.'::legacy()" is replaced by a later route or alias. Give them different names.',
+        ];
+
+        yield 'with a route replaced by a later route with other placeholders' => [
+            RedirectFromWithRouteReplacedByRouteController::class,
+            'The route "item" of the #[RedirectFrom] attribute on "'.RedirectFromWithRouteReplacedByRouteController::class.'::v2()" is replaced by a later route or alias. Give them different names.',
+        ];
+
+        yield 'with a route replaced by a later alias' => [
+            RedirectFromWithRouteReplacedByAliasController::class,
+            'The route "home" of the #[RedirectFrom] attribute on "'.RedirectFromWithRouteReplacedByAliasController::class.'::home()" is replaced by a later route or alias. Give them different names.',
         ];
     }
 
