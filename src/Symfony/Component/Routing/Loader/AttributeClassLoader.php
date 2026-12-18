@@ -398,7 +398,7 @@ abstract class AttributeClassLoader implements LoaderInterface
      * @param list<array{string, Route, string, Route}> $redirectRoutes The redirect routes added right after their route, with their name, context and route
      * @param array<string, Route>                      $routesBefore   The routes added before the ones of the class or method
      */
-    private function addRedirectRoutes(array &$redirectRoutes, RouteCollection $collection, array $routesBefore, \ReflectionClass|\ReflectionMethod $reflection, string $namePrefix): void
+    private function addRedirectRoutes(array &$redirectRoutes, RouteCollection $collection, array $routesBefore, \ReflectionClass|\ReflectionMethod $reflection, ?string $namePrefix): void
     {
         if (!$attributes = $reflection->getAttributes(RedirectFrom::class)) {
             return;

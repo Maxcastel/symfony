@@ -20,9 +20,11 @@ use Symfony\Component\Routing\Controller\RedirectController;
 use Symfony\Component\Routing\Exception\LogicException;
 use Symfony\Component\Routing\Exception\ResourceNotFoundException;
 use Symfony\Component\Routing\Generator\UrlGenerator;
+use Symfony\Component\Routing\Loader\AttributeClassLoader;
 use Symfony\Component\Routing\Loader\Configurator\ImportConfigurator;
 use Symfony\Component\Routing\Matcher\UrlMatcher;
 use Symfony\Component\Routing\RequestContext;
+use Symfony\Component\Routing\Route;
 use Symfony\Component\Routing\RouteCollection;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\AbstractClassController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\ActionPathController;
@@ -808,6 +810,22 @@ class AttributeClassLoaderTest extends TestCase
         yield 'with a dash that its route rejects' => [RedirectFromWithSeparatorController::class, 'http://localhost/old-archive/2024-01/05'];
         yield 'with another locale' => [RedirectFromWithLocalePlaceholderController::class, 'http://localhost/de/about-us'];
         yield 'with an empty locale' => [RedirectFromWithFallbackPathController::class, 'http://localhost//company'];
+    }
+
+    public function testRedirectFromAcceptsANullNameInTheGlobals()
+    {
+        $loader = new class extends AttributeClassLoader {
+            protected function getGlobals(\ReflectionClass $class): array
+            {
+                return ['name' => null] + parent::getGlobals($class);
+            }
+
+            protected function configureRoute(Route $route, \ReflectionClass $class, \ReflectionMethod $method, object $attr): void
+            {
+            }
+        };
+
+        $this->assertSame(['item', 'item_redirect'], array_keys($loader->load(RedirectFromWithRequirementController::class)->all()));
     }
 
     public function testRedirectFromWithName()
