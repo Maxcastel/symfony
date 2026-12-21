@@ -455,7 +455,7 @@ abstract class AttributeClassLoader implements LoaderInterface
         $variableRequirements = [];
 
         foreach ((clone $targetRoute)->setOption('utf8', true)->compile()->getTokens() as $token) {
-            if ('variable' === $token[0]) {
+            if ('variable' === $token[0] && '_locale' !== $token[3]) {
                 $variableRequirements[$token[3]] = rtrim($token[2], '+').'+?';
             }
         }

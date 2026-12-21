@@ -13,6 +13,7 @@ namespace Symfony\Component\Routing\Tests\Loader;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Config\Loader\LoaderResolver;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Alias;
@@ -22,6 +23,7 @@ use Symfony\Component\Routing\Exception\ResourceNotFoundException;
 use Symfony\Component\Routing\Generator\UrlGenerator;
 use Symfony\Component\Routing\Loader\AttributeClassLoader;
 use Symfony\Component\Routing\Loader\Configurator\ImportConfigurator;
+use Symfony\Component\Routing\Loader\DelegatingLoader;
 use Symfony\Component\Routing\Matcher\UrlMatcher;
 use Symfony\Component\Routing\RequestContext;
 use Symfony\Component\Routing\Route;
@@ -683,6 +685,13 @@ class AttributeClassLoaderTest extends TestCase
         $routes = $this->loader->load(RedirectFromWithoutUtf8OptionController::class);
 
         $this->assertSame('[^/]+?', $routes->get('cafe_redirect')->getRequirement('slug'));
+    }
+
+    public function testRedirectFromGetsTheEnabledLocalesLikeItsRoute()
+    {
+        $routes = (new DelegatingLoader(new LoaderResolver([$this->loader]), [], ['_locale' => 'en|fr']))->load(RedirectFromLocaleController::class);
+
+        $this->assertSame('en|fr', $routes->get('terms_redirect')->getRequirement('_locale'));
     }
 
     public function testRedirectFromComesRightAfterItsRoute()
