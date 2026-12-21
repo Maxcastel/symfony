@@ -306,7 +306,7 @@ class RouteCollection implements \IteratorAggregate, \Countable
     {
         if ($requirements) {
             foreach ($this->routes as $route) {
-                $route->addRequirements($requirements);
+                $route->addRequirements($route->getOption('redirect_from') && \is_string($target = $route->getDefault('route')) && !isset($this->routes[$target]) ? array_diff_key($requirements, ['_locale' => true]) : $requirements);
             }
         }
     }

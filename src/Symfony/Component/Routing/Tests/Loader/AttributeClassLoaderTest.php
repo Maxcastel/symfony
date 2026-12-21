@@ -799,11 +799,11 @@ class AttributeClassLoaderTest extends TestCase
     }
 
     #[DataProvider('provideRedirectFromRequestsRejectedByItsRoute')]
-    public function testRedirectFromDoesNotMatchWhatItsRouteRejects(string $class, string $uri, string|array|null $prefix = null)
+    public function testRedirectFromDoesNotMatchWhatItsRouteRejects(string $class, string $uri, string|array|null $prefix = null, array $requirements = [])
     {
         $this->expectException(ResourceNotFoundException::class);
 
-        $this->redirectFrom($class, $uri, $prefix);
+        $this->redirectFrom($class, $uri, $prefix, requirements: $requirements);
     }
 
     public static function provideRedirectFromRequestsRejectedByItsRoute(): iterable
@@ -815,6 +815,8 @@ class AttributeClassLoaderTest extends TestCase
         yield 'with another locale' => [RedirectFromWithLocalePlaceholderController::class, 'http://localhost/de/about-us'];
         yield 'with an empty locale' => [RedirectFromWithFallbackPathController::class, 'http://localhost//company'];
         yield 'with a locale of its import that its route does not have' => [RedirectFromController::class, 'http://localhost/de/about-us', ['en' => '/en', 'fr' => '/fr', 'de' => '/de']];
+        yield 'with a locale that the requirement of its import adds' => [RedirectFromController::class, 'http://localhost/de/about-us', '/{_locale}', ['_locale' => 'en|fr|de']];
+        yield 'with a locale that the requirement of its import rejects' => [RedirectFromLocaleController::class, 'http://localhost/it/conditions', null, ['_locale' => 'en|fr|de']];
     }
 
     public function testRedirectFromKeepsTheLocalesOfItsRouteWithALocalizedHost()
@@ -991,11 +993,14 @@ class AttributeClassLoaderTest extends TestCase
         ];
     }
 
-    private function redirectFrom(string $class, string $uri, string|array|null $prefix = null, bool $localeListener = true): Response
+    private function redirectFrom(string $class, string $uri, string|array|null $prefix = null, bool $localeListener = true, array $requirements = []): Response
     {
         $routes = $this->loader->load($class);
         if (null !== $prefix) {
             (new ImportConfigurator(new RouteCollection(), $routes))->prefix($prefix);
+        }
+        if ($requirements) {
+            (new ImportConfigurator(new RouteCollection(), $routes))->requirements($requirements);
         }
         $request = Request::create($uri);
         $context = (new RequestContext())->fromRequest($request);
