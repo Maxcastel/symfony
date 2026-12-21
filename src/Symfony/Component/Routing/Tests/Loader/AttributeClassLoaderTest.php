@@ -108,6 +108,7 @@ use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithR
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithRoutePlaceholderController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithRoutePlaceholderInAnotherEnvController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithRoutePlaceholderInHostController;
+use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithRoutePlaceholderInLocalizedRoutePathController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithRoutePlaceholderInRoutePathController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithRouteReplacedByAliasController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithRouteReplacedByRouteController;
@@ -973,6 +974,11 @@ class AttributeClassLoaderTest extends TestCase
         yield 'with a route placeholder in the path of its route' => [
             RedirectFromWithRoutePlaceholderInRoutePathController::class,
             'The #[RedirectFrom] attribute on "'.RedirectFromWithRoutePlaceholderInRoutePathController::class.'::doc()" cannot redirect to a route whose path "/docs/routes/{route}" contains a "{route}" placeholder.',
+        ];
+
+        yield 'with a route placeholder in the path of another locale of its route' => [
+            RedirectFromWithRoutePlaceholderInLocalizedRoutePathController::class,
+            'The #[RedirectFrom] attribute on "'.RedirectFromWithRoutePlaceholderInLocalizedRoutePathController::class.'::post()" cannot redirect to a route whose path "/blog/{route}/{slug}" contains a "{route}" placeholder.',
         ];
 
         yield 'with a permanent placeholder in the path of its route' => [
