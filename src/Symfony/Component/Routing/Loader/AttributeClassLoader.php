@@ -497,7 +497,7 @@ abstract class AttributeClassLoader implements LoaderInterface
             }
 
             $route->setDefaults(array_diff_key($route->getDefaults(), ['_route_mapping' => true]) + self::filterVariables($variableDefaults, $route));
-            $route->addRequirements(array_diff_key(self::filterVariables($variableRequirements, $route), $route->getRequirements()));
+            $route->addRequirements(array_diff_key(array_intersect_key($variableRequirements, array_flip(self::getVariables($route->getPath()))), $route->getRequirements()));
 
             self::checkRedirectName($collection, $name, $context);
             $collection->add($name, $route, $priority);

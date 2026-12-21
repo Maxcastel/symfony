@@ -100,6 +100,7 @@ use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWitho
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithParamsConditionController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithPermanentPlaceholderController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithPermanentPlaceholderInRoutePathController;
+use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithPlaceholderInHostAndPathController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithPlaceholderMappedToRouteController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithPreviouslyUsedNameController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithPriorityController;
@@ -787,6 +788,7 @@ class AttributeClassLoaderTest extends TestCase
         yield 'on another host than the default of its route' => [RedirectFromWithHostDefaultController::class, 'http://acme.example.com/old', 'http://acme.example.com/new'];
         yield 'on the host of its route without the attributes of its path' => [RedirectFromWithHostAndIgnoredAttributesController::class, 'http://acme.example.com/old-items/abc', 'http://acme.example.com/items'];
         yield 'on the host of its route with the query of its path' => [RedirectFromWithHostAndIgnoredAttributesController::class, 'http://acme.example.com/older-items?page=2', 'http://acme.example.com/items?page=2'];
+        yield 'with a placeholder of the host and the path of its route' => [RedirectFromWithPlaceholderInHostAndPathController::class, 'http://acme.example.com/old-dashboard', 'http://acme.example.com/t/acme/dashboard'];
         yield 'with a value accepted by its route' => [RedirectFromWithRequirementController::class, 'http://localhost/old-item/42', 'http://localhost/item/42'];
         yield 'before a dot of its route' => [RedirectFromWithSeparatorController::class, 'http://localhost/articles/hello', 'http://localhost/blog/hello.html'];
         yield 'before a dash of its route' => [RedirectFromWithSeparatorController::class, 'http://localhost/old-archive/2024/05', 'http://localhost/archive/2024-05'];
@@ -844,6 +846,7 @@ class AttributeClassLoaderTest extends TestCase
     public static function provideRedirectFromRequestsRejectedByItsRoute(): iterable
     {
         yield 'on another host' => [RedirectFromWithHostController::class, 'http://localhost/old'];
+        yield 'with a host that its route rejects' => [RedirectFromWithPlaceholderInHostAndPathController::class, 'http://a.b.example.com/old-dashboard'];
         yield 'with a value rejected by its route' => [RedirectFromWithRequirementController::class, 'http://localhost/old-item/abc'];
         yield 'with a dot that its route rejects' => [RedirectFromWithSeparatorController::class, 'http://localhost/articles/v1.2'];
         yield 'with a dash that its route rejects' => [RedirectFromWithSeparatorController::class, 'http://localhost/old-archive/2024-01/05'];
