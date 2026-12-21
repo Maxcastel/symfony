@@ -73,6 +73,7 @@ use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithC
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithDuplicateNameController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithFallbackPathController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithFirewallController;
+use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithFixedLocaleController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithHostAndIgnoredAttributesController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithHostController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithHostDefaultController;
@@ -81,6 +82,7 @@ use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithI
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithInlineDefaultController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithLaterLocalizedRouteNameController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithLocalePlaceholderController;
+use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithLocaleRequirementController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithLocalizedRouteNameController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithMappedRoutePlaceholderController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithNameController;
@@ -762,9 +764,9 @@ class AttributeClassLoaderTest extends TestCase
     }
 
     #[DataProvider('provideRedirectFromRequests')]
-    public function testRedirectFromRedirectsToItsRoute(string $class, string $uri, string $location)
+    public function testRedirectFromRedirectsToItsRoute(string $class, string $uri, string $location, string|array|null $prefix = null)
     {
-        $this->assertSame($location, $this->redirectFrom($class, $uri)->headers->get('Location'));
+        $this->assertSame($location, $this->redirectFrom($class, $uri, $prefix)->headers->get('Location'));
     }
 
     public static function provideRedirectFromRequests(): iterable
@@ -796,6 +798,8 @@ class AttributeClassLoaderTest extends TestCase
         yield 'with a locale for the placeholder of its route' => [RedirectFromLocaleController::class, 'http://localhost/fr/conditions', 'http://localhost/fr/terms'];
         yield 'with an unknown locale in the query' => [RedirectFromLocaleController::class, 'http://localhost/about-us?_locale=xx', 'http://localhost/about'];
         yield 'with a locale in the query of a route without locale' => [RedirectFromController::class, 'http://localhost/articles/hello?_locale=fr', 'http://localhost/blog/hello?_locale=fr'];
+        yield 'with a locale of its import that the requirement of its route does not have' => [RedirectFromWithLocaleRequirementController::class, 'http://localhost/de/conditions', 'http://localhost/de/terms', ['en' => '/en', 'fr' => '/fr', 'de' => '/de']];
+        yield 'with the locale of its route in a localized import' => [RedirectFromWithFixedLocaleController::class, 'http://localhost/en/privacy-policy', 'http://localhost/en/privacy', ['en' => '/en', 'fr' => '/fr']];
         yield 'with a condition on a parameter missing from its old path' => [RedirectFromWithParamsConditionController::class, 'http://localhost/blog-archive?page=3', 'http://localhost/blog/3'];
         yield 'with an old path excluded from its route by a requirement' => [RedirectFromWithOldPathExcludedByRequirementController::class, 'http://localhost/blog/my-post.html', 'http://localhost/blog/my-post'];
     }
@@ -843,6 +847,15 @@ class AttributeClassLoaderTest extends TestCase
 
         $this->assertNotNull($routes->get('blog_about_redirect.fr'));
         $this->assertNull($routes->get('blog_about_redirect.de'));
+    }
+
+    public function testRedirectFromGetsTheLocalesThatItsRouteGetsFromALocalizedHost()
+    {
+        $routes = $this->loader->load(RedirectFromWithLocaleRequirementController::class);
+        (new ImportConfigurator(new RouteCollection(), $routes))->host(['en' => 'en.example.com', 'fr' => 'fr.example.com', 'de' => 'de.example.com']);
+
+        $this->assertNotNull($routes->get('terms.de'));
+        $this->assertNotNull($routes->get('terms_redirect.de'));
     }
 
     public function testRedirectFromRejectsAPlaceholderOfTheHostOfItsImport()
