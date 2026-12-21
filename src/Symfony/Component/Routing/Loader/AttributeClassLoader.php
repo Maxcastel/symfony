@@ -473,7 +473,7 @@ abstract class AttributeClassLoader implements LoaderInterface
 
             $defaults = ['_controller' => RedirectController::class.'::redirectAction', 'route' => $target] + array_filter([
                 'permanent' => $redirect->permanent,
-                'ignoreAttributes' => true === $redirect->ignoreAttributes ? true : array_unique([...($redirect->ignoreAttributes ?: []), ...$ignoredAttributes]),
+                'ignoreAttributes' => array_unique([...(true === $redirect->ignoreAttributes ? self::getVariables((new Route($redirect->path))->getPath()) : ($redirect->ignoreAttributes ?: [])), ...$ignoredAttributes]),
                 'keepRequestMethod' => $redirect->keepRequestMethod,
                 'keepQueryParams' => $redirect->keepQueryParams,
             ]) + array_intersect_key($targetRoute->getDefaults(), ['_firewall' => true, '_stateless' => true]);

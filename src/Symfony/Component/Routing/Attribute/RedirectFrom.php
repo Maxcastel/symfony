@@ -33,7 +33,7 @@ final class RedirectFrom
      * @param string      $path              The path to redirect from (i.e. "/articles/{slug}")
      * @param string|null $name              The name of the redirect route
      * @param bool        $permanent         Whether the redirection is permanent
-     * @param bool|array  $ignoreAttributes  Whether to ignore the route attributes, or the list of attributes to ignore
+     * @param bool|array  $ignoreAttributes  Whether to ignore the attributes of the path, or the list of attributes to ignore
      * @param bool        $keepRequestMethod Whether the redirection keeps the HTTP request method
      * @param bool        $keepQueryParams   Whether the redirection keeps the query parameters
      */
