@@ -436,8 +436,10 @@ abstract class AttributeClassLoader implements LoaderInterface
         $targetRoute = array_find($targetRoutes, static fn (Route $route) => null === $route->getDefault('_canonical_route')) ?? $targetRoutes[0];
 
         foreach (['host' => $targetRoute->getHost(), 'path' => $targetRoute->getPath()] as $part => $pattern) {
-            if (preg_match(self::RESERVED_PLACEHOLDER, $pattern, $matches)) {
-                throw new InvalidArgumentException(\sprintf('The #[RedirectFrom] attribute on "%s" cannot redirect to a route whose %s "%s" contains a "{%s}" placeholder.', $context, $part, $pattern, $matches[1]));
+            preg_match_all(self::RESERVED_PLACEHOLDER, $pattern, $placeholders);
+
+            if ($names = array_diff($placeholders[1], 'path' === $part ? array_keys($targetRoute->getDefaults()) : [])) {
+                throw new InvalidArgumentException(\sprintf('The #[RedirectFrom] attribute on "%s" cannot redirect to a route whose %s "%s" contains a "{%s}" placeholder.', $context, $part, $pattern, current($names)));
             }
         }
 

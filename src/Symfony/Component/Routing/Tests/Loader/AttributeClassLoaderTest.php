@@ -70,6 +70,8 @@ use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromUtf8C
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithAliasNameController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithCatchAllRouteController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithConstrainedHostPlaceholderInPathController;
+use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithDefaultRoutePlaceholderInHostController;
+use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithDefaultRoutePlaceholderInRoutePathController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithDuplicateNameController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithFallbackPathController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithFirewallController;
@@ -791,6 +793,7 @@ class AttributeClassLoaderTest extends TestCase
         yield 'with a dot that its route accepts' => [RedirectFromWithSeparatorController::class, 'http://localhost/old-news/v1.2.html', 'http://localhost/news/v1.2'];
         yield 'before the first dot of its old path' => [RedirectFromWithSeparatorController::class, 'http://localhost/old-files/report.final.pdf', 'http://localhost/files/report/final.pdf'];
         yield 'with a dot that another locale of its route accepts' => [RedirectFromWithLocalizedSeparatorController::class, 'http://localhost/articles/v1.2', 'http://localhost/blog/v1.2'];
+        yield 'with a default for the route placeholder of its route' => [RedirectFromWithDefaultRoutePlaceholderInRoutePathController::class, 'http://localhost/routes-doc', 'http://localhost/docs/routes'];
         yield 'with a locale of its route' => [RedirectFromWithLocalePlaceholderController::class, 'http://localhost/fr/about-us', 'http://localhost/a-propos'];
         yield 'with a default of its route' => [RedirectFromWithOptionalPlaceholderController::class, 'http://localhost/old-blog', 'http://localhost/blog'];
         yield 'with a default of its own' => [RedirectFromWithOptionalPlaceholderController::class, 'http://localhost/older-blog', 'http://localhost/blog/2'];
@@ -960,6 +963,11 @@ class AttributeClassLoaderTest extends TestCase
         yield 'with a route placeholder in the host of its route' => [
             RedirectFromWithRoutePlaceholderInHostController::class,
             'The #[RedirectFrom] attribute on "'.RedirectFromWithRoutePlaceholderInHostController::class.'::action()" cannot redirect to a route whose host "{route}.shop.test" contains a "{route}" placeholder.',
+        ];
+
+        yield 'with a route placeholder with a default in the host of its route' => [
+            RedirectFromWithDefaultRoutePlaceholderInHostController::class,
+            'The #[RedirectFrom] attribute on "'.RedirectFromWithDefaultRoutePlaceholderInHostController::class.'::action()" cannot redirect to a route whose host "{route}.shop.test" contains a "{route}" placeholder.',
         ];
 
         yield 'with a route placeholder in the path of its route' => [
