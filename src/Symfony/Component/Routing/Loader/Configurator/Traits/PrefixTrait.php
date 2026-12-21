@@ -39,6 +39,9 @@ trait PrefixTrait
                         $routes->remove($aliasName);
                     }
                     foreach ($prefix as $locale => $localePrefix) {
+                        if ($route->getOption('redirect_from') && !preg_match('#^(?:'.($route->getRequirement('_locale') ?? '.*').')$#', $locale)) {
+                            continue;
+                        }
                         $localizedRoute = clone $route;
                         $localizedRoute->setDefault('_locale', $locale);
                         $localizedRoute->setRequirement('_locale', preg_quote($locale));

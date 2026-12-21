@@ -798,11 +798,11 @@ class AttributeClassLoaderTest extends TestCase
     }
 
     #[DataProvider('provideRedirectFromRequestsRejectedByItsRoute')]
-    public function testRedirectFromDoesNotMatchWhatItsRouteRejects(string $class, string $uri)
+    public function testRedirectFromDoesNotMatchWhatItsRouteRejects(string $class, string $uri, string|array|null $prefix = null)
     {
         $this->expectException(ResourceNotFoundException::class);
 
-        $this->redirectFrom($class, $uri);
+        $this->redirectFrom($class, $uri, $prefix);
     }
 
     public static function provideRedirectFromRequestsRejectedByItsRoute(): iterable
@@ -813,6 +813,16 @@ class AttributeClassLoaderTest extends TestCase
         yield 'with a dash that its route rejects' => [RedirectFromWithSeparatorController::class, 'http://localhost/old-archive/2024-01/05'];
         yield 'with another locale' => [RedirectFromWithLocalePlaceholderController::class, 'http://localhost/de/about-us'];
         yield 'with an empty locale' => [RedirectFromWithFallbackPathController::class, 'http://localhost//company'];
+        yield 'with a locale of its import that its route does not have' => [RedirectFromController::class, 'http://localhost/de/about-us', ['en' => '/en', 'fr' => '/fr', 'de' => '/de']];
+    }
+
+    public function testRedirectFromKeepsTheLocalesOfItsRouteWithALocalizedHost()
+    {
+        $routes = $this->loader->load(RedirectFromController::class);
+        (new ImportConfigurator(new RouteCollection(), $routes))->host(['en' => 'en.example.com', 'fr' => 'fr.example.com', 'de' => 'de.example.com']);
+
+        $this->assertNotNull($routes->get('blog_about_redirect.fr'));
+        $this->assertNull($routes->get('blog_about_redirect.de'));
     }
 
     public function testRedirectFromAcceptsANullNameInTheGlobals()

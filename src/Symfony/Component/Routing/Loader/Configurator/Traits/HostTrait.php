@@ -31,6 +31,9 @@ trait HostTrait
                 $priority = $routes->getPriority($name) ?? 0;
                 $routes->remove($name);
                 foreach ($hosts as $locale => $host) {
+                    if ($route->getOption('redirect_from') && !preg_match('#^(?:'.($route->getRequirement('_locale') ?? '.*').')$#', $locale)) {
+                        continue;
+                    }
                     $localizedRoute = clone $route;
                     $localizedRoute->setDefault('_locale', $locale);
                     $localizedRoute->setRequirement('_locale', preg_quote($locale));
