@@ -75,6 +75,7 @@ use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithH
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithHostController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithHostDefaultController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithHostPlaceholderInPathController;
+use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithImportHostPlaceholderInPathController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithInlineDefaultController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithLaterLocalizedRouteNameController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithLocalePlaceholderController;
@@ -823,6 +824,17 @@ class AttributeClassLoaderTest extends TestCase
 
         $this->assertNotNull($routes->get('blog_about_redirect.fr'));
         $this->assertNull($routes->get('blog_about_redirect.de'));
+    }
+
+    public function testRedirectFromRejectsAPlaceholderOfTheHostOfItsImport()
+    {
+        $routes = $this->loader->load(RedirectFromWithImportHostPlaceholderInPathController::class);
+        (new ImportConfigurator(new RouteCollection(), $routes))->host('{tenant}.example.com');
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Route pattern "/t/{tenant}/dashboard" cannot contain "tenant" as a path parameter: the host "{tenant}.example.com" would override it when redirecting.');
+
+        $routes->get('dashboard_redirect')->compile();
     }
 
     public function testRedirectFromAcceptsANullNameInTheGlobals()

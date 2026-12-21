@@ -57,7 +57,8 @@ class RouteCompiler implements RouteCompilerInterface
 
     /**
      * @throws \InvalidArgumentException if a path variable is named _fragment, or if a host or path variable is named or mapped to _controller, _firewall or _firewall_context,
-     *                                   or if a host or path variable is named like the default that holds the target of a redirection
+     *                                   or if a host or path variable is named like the default that holds the target of a redirection,
+     *                                   or if a path variable of a #[RedirectFrom] route is also a host variable
      * @throws \LogicException           if a variable is referenced more than once
      * @throws \DomainException          if a variable name starts with a digit or if it is too long to be successfully used as
      *                                   a PCRE subpattern
@@ -121,6 +122,9 @@ class RouteCompiler implements RouteCompilerInterface
             // a matched parameter replaces the default of the same name; as a path parameter it would let the URL choose where the route redirects to
             if ($redirectTarget === $pathParam) {
                 throw new \InvalidArgumentException(\sprintf('Route pattern "%s" cannot contain "%s" as a path parameter: it would override the target of the redirection.', $route->getPath(), $pathParam));
+            }
+            if ($route->getOption('redirect_from') && \in_array($pathParam, $hostVariables, true)) {
+                throw new \InvalidArgumentException(\sprintf('Route pattern "%s" cannot contain "%s" as a path parameter: the host "%s" would override it when redirecting.', $route->getPath(), $pathParam, $host));
             }
         }
 
