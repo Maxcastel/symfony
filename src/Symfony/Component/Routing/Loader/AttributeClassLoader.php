@@ -452,13 +452,17 @@ abstract class AttributeClassLoader implements LoaderInterface
         }
 
         $variableDefaults = self::filterVariables($targetRoute->getDefaults(), $targetRoute);
-        $variableRequirements = [];
+        $routeRequirements = [];
 
-        foreach ((clone $targetRoute)->setOption('utf8', true)->compile()->getTokens() as $token) {
-            if ('variable' === $token[0] && '_locale' !== $token[3]) {
-                $variableRequirements[$token[3]] = rtrim($token[2], '+').'+?';
+        foreach ($targetRoutes as $i => $route) {
+            $routeRequirements[$i] = [];
+            foreach ((clone $route)->setOption('utf8', true)->compile()->getTokens() as $token) {
+                if ('variable' === $token[0] && '_locale' !== $token[3]) {
+                    $routeRequirements[$i][$token[3]] = rtrim($token[2], '+').'+?';
+                }
             }
         }
+        $variableRequirements = array_intersect_assoc(...$routeRequirements);
 
         $index = 0;
         foreach ($redirects as $redirect) {

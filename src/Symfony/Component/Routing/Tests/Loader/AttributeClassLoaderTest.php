@@ -84,6 +84,7 @@ use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithL
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithLocalePlaceholderController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithLocaleRequirementController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithLocalizedRouteNameController;
+use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithLocalizedSeparatorController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithMappedRoutePlaceholderController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithNameController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithOldPathExcludedByRequirementController;
@@ -696,6 +697,14 @@ class AttributeClassLoaderTest extends TestCase
         $this->assertSame('en|fr', $routes->get('terms_redirect')->getRequirement('_locale'));
     }
 
+    public function testRedirectFromGetsTheImplicitRequirementsSharedByTheLocalesOfItsRoute()
+    {
+        $routes = $this->loader->load(RedirectFromWithLocalizedSeparatorController::class);
+
+        $this->assertNull($routes->get('post_redirect')->getRequirement('slug'));
+        $this->assertSame('[^/\.]+?', $routes->get('news_redirect')->getRequirement('slug'));
+    }
+
     public function testRedirectFromComesRightAfterItsRoute()
     {
         $routes = $this->loader->load(RedirectFromWithCatchAllRouteController::class);
@@ -781,6 +790,7 @@ class AttributeClassLoaderTest extends TestCase
         yield 'before a dot of its old path' => [RedirectFromWithSeparatorController::class, 'http://localhost/old-news/hello.html', 'http://localhost/news/hello'];
         yield 'with a dot that its route accepts' => [RedirectFromWithSeparatorController::class, 'http://localhost/old-news/v1.2.html', 'http://localhost/news/v1.2'];
         yield 'before the first dot of its old path' => [RedirectFromWithSeparatorController::class, 'http://localhost/old-files/report.final.pdf', 'http://localhost/files/report/final.pdf'];
+        yield 'with a dot that another locale of its route accepts' => [RedirectFromWithLocalizedSeparatorController::class, 'http://localhost/articles/v1.2', 'http://localhost/blog/v1.2'];
         yield 'with a locale of its route' => [RedirectFromWithLocalePlaceholderController::class, 'http://localhost/fr/about-us', 'http://localhost/a-propos'];
         yield 'with a default of its route' => [RedirectFromWithOptionalPlaceholderController::class, 'http://localhost/old-blog', 'http://localhost/blog'];
         yield 'with a default of its own' => [RedirectFromWithOptionalPlaceholderController::class, 'http://localhost/older-blog', 'http://localhost/blog/2'];
