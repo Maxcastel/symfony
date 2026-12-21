@@ -89,6 +89,7 @@ use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWitho
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithoutOptionalPlaceholderOfItsRouteController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithoutPlaceholderOfItsRouteController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithoutRouteController;
+use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithoutUtf8OptionController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithParamsConditionController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithPermanentPlaceholderController;
 use Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\RedirectFromWithPermanentPlaceholderInRoutePathController;
@@ -675,6 +676,13 @@ class AttributeClassLoaderTest extends TestCase
         $this->assertSame('[a-z]+', $routes->get('post_redirect_1')->getRequirement('slug'));
         $this->assertSame('[^/\-]+?', $routes->get('archive_redirect')->getRequirement('year'));
         $this->assertNull($routes->get('news_redirect_1')->getRequirement('slug'));
+    }
+
+    public function testRedirectFromGetsTheImplicitRequirementsOfARouteWithoutTheUtf8Option()
+    {
+        $routes = $this->loader->load(RedirectFromWithoutUtf8OptionController::class);
+
+        $this->assertSame('[^/]+?', $routes->get('cafe_redirect')->getRequirement('slug'));
     }
 
     public function testRedirectFromComesRightAfterItsRoute()

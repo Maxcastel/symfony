@@ -454,7 +454,7 @@ abstract class AttributeClassLoader implements LoaderInterface
         $variableDefaults = self::filterVariables($targetRoute->getDefaults(), $targetRoute);
         $variableRequirements = [];
 
-        foreach ((clone $targetRoute)->compile()->getTokens() as $token) {
+        foreach ((clone $targetRoute)->setOption('utf8', true)->compile()->getTokens() as $token) {
             if ('variable' === $token[0]) {
                 $variableRequirements[$token[3]] = rtrim($token[2], '+').'+?';
             }
